@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
+import { useEffect } from "react";
+import { useSmoothScrollTo } from "@/hooks/useSmoothScrollTo";
 
 const NAV_LINKS = [
   { label: "Historia", href: "#historia" },
@@ -12,11 +14,12 @@ const NAV_LINKS = [
 
 /**
  * Navbar editorial con hide/show al hacer scroll.
- * Detecta la dirección del scroll en un listener pasivo y anima `yPercent`
- * con GSAP solo cuando cambia el estado (sin re-renders de React).
+ * Los enlaces ancla usan `useSmoothScrollTo` para delegar el scroll a Lenis
+ * en lugar de provocar el salto brusco del navegador nativo.
  */
 export function Navbar() {
   const navRef = useRef<HTMLElement>(null);
+  const scrollTo = useSmoothScrollTo();
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -43,6 +46,14 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const handleAnchorClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    e.preventDefault();
+    scrollTo(href, -80); // -80px para compensar la altura de la propia navbar
+  };
+
   return (
     <header
       ref={navRef}
@@ -61,6 +72,7 @@ export function Navbar() {
             <a
               key={item.href}
               href={item.href}
+              onClick={(e) => handleAnchorClick(e, item.href)}
               className="font-mono text-xs uppercase tracking-widest text-espresso/70 transition-colors hover:text-espresso"
             >
               {item.label}
@@ -70,6 +82,7 @@ export function Navbar() {
 
         <a
           href="#carta"
+          onClick={(e) => handleAnchorClick(e, "#carta")}
           className="rounded-full bg-espresso px-5 py-2 font-mono text-xs uppercase tracking-widest text-crema transition-colors hover:bg-roast"
         >
           Pedir café
