@@ -29,7 +29,7 @@ export function CustomCursor() {
     const yTo = gsap.quickTo(el, "y", { duration: 0.22, ease: "power3.out" });
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (!isVisible) setIsVisible(true);
+      setIsVisible(true);
       xTo(e.clientX);
       yTo(e.clientY);
     };
@@ -61,15 +61,15 @@ export function CustomCursor() {
       document.removeEventListener("mouseout", handleMouseOut);
       document.removeEventListener("mouseleave", handleMouseLeaveWindow);
     };
-  }, [isVisible]);
-
-  if (!isVisible) return null;
+  }, []);
 
   return (
     <div
       ref={cursorRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed left-0 top-0 z-50 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[width,height,background-color] duration-300 ease-expo-out ${
+      className={`pointer-events-none fixed left-0 top-0 z-50 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[width,height,background-color,opacity] duration-300 ease-expo-out ${
+        isVisible ? "opacity-100" : "opacity-0"
+      } ${
         label
           ? "flex h-20 w-20 items-center justify-center bg-caramel text-crema shadow-lg"
           : "h-3.5 w-3.5 bg-espresso/80 mix-blend-difference"
