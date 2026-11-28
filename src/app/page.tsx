@@ -1,4 +1,5 @@
 import { TextReveal } from "@/components/animations/TextReveal";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 export default function Home() {
   return (
@@ -24,6 +25,10 @@ export default function Home() {
             stagger={0.025}
             className="mt-8 max-w-xl text-lg leading-relaxed text-roast/80 md:text-xl"
           />
+
+          <div className="mt-10">
+            <MagneticButton href="#carta">Explorar la carta</MagneticButton>
+          </div>
         </div>
 
         <div className="flex items-center justify-between border-t border-espresso/10 pt-6 font-mono text-xs uppercase tracking-widest text-espresso/60">
