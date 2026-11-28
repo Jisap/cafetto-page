@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import Link from "next/link";
 import gsap from "gsap";
-import { useEffect } from "react";
 import { useSmoothScrollTo } from "@/hooks/useSmoothScrollTo";
 
 const NAV_LINKS = [
@@ -13,12 +12,28 @@ const NAV_LINKS = [
 ];
 
 /**
- * Navbar editorial con hide/show al hacer scroll.
- * Los enlaces ancla usan `useSmoothScrollTo` para delegar el scroll a Lenis
- * en lugar de provocar el salto brusco del navegador nativo.
+ * Navbar editorial con comportamiento hide/show inteligente al hacer scroll.
+ *
+ * @description
+ * Detecta la dirección del scroll y anima la propiedad `yPercent` del navbar
+ * usando GSAP. Está diseñado para máximo rendimiento:
+ * 1. **Cero re-renders**: No usa `useState` para la visibilidad. La lógica de
+ *    scroll y la mutación del DOM viven aisladas en el `useEffect`.
+ * 2. **Listener pasivo**: `{ passive: true }` le indica al navegador que este
+ *    evento no llamará a `preventDefault()`, permitiendo que el hilo principal
+ *    no se bloquee y el scroll nativo sea más fluido.
+ * 3. **Overwrite inteligente**: `overwrite: "auto"` en GSAP asegura que si el
+ *    usuario cambia la dirección del scroll bruscamente, la animación anterior
+ *    se cancela inmediatamente, evitando conflictos visuales o "glitches".
+ * 4. **Umbral de activación**: Solo se oculta después de 80px de scroll hacia
+ *    abajo, evitando que desaparezca por micro-movimientos accidentales en la parte superior.
+ * 5. **Scroll suave en anchors**: Los enlaces internos (#historia, #carta, etc.)
+ *    delegan el scroll a Lenis vía `useSmoothScrollTo`, evitando el salto brusco
+ *    del navegador que rompería la ilusión del smooth scroll.
  */
 export function Navbar() {
   const navRef = useRef<HTMLElement>(null);
+  // Hook que devuelve un `scrollTo` suave delegado a Lenis (con fallback nativo).
   const scrollTo = useSmoothScrollTo();
 
   useEffect(() => {
@@ -27,36 +42,49 @@ export function Navbar() {
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
+
+      // Lógica: Ocultar si hemos bajado más de 80px Y la dirección es hacia abajo
       const shouldHide = currentScrollY > 80 && currentScrollY > lastScrollY;
 
+      // Solo animamos si el estado de visibilidad ha cambiado realmente
       if (shouldHide !== isHidden) {
         isHidden = shouldHide;
+
         gsap.to(navRef.current, {
-          yPercent: shouldHide ? -100 : 0,
+          yPercent: shouldHide ? -100 : 0, // -100% lo saca completamente hacia arriba
           duration: 0.45,
           ease: "power3.out",
-          overwrite: "auto",
+          overwrite: "auto", // CRÍTICO: cancela animaciones en curso para respuestas inmediatas
         });
       }
 
       lastScrollY = currentScrollY;
     };
 
+    // { passive: true } mejora el rendimiento del scroll en móviles y desktop
     window.addEventListener("scroll", handleScroll, { passive: true });
+
+    // Cleanup: eliminar el listener al desmontar el componente
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  /**
+   * Intercepta el clic en un anchor para usar `lenis.scrollTo` en lugar del
+   * comportamiento nativo del navegador. El offset de -80px compensa la altura
+   * de la propia navbar fija para que la sección no quede oculta detrás de ella.
+   */
   const handleAnchorClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
     e.preventDefault();
-    scrollTo(href, -80); // -80px para compensar la altura de la propia navbar
+    scrollTo(href, -80);
   };
 
   return (
     <header
       ref={navRef}
+      // El navbar está fijo en la parte superior con backdrop-blur para un efecto "vidrio"
       className="fixed inset-x-0 top-0 z-40 border-b border-espresso/10 bg-crema/80 backdrop-blur-md"
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:px-12">
