@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Preloader } from "@/components/animations/Preloader";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import "./globals.css";
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-crema text-espresso selection:bg-caramel/20 selection:text-espresso">
+        <Preloader />
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
