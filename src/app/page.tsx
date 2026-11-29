@@ -1,3 +1,4 @@
+import { ImageReveal } from "@/components/animations/ImageReveal";
 import { InfiniteMarquee } from "@/components/animations/InfiniteMarquee";
 import { SectionThemeTrigger } from "@/components/animations/SectionThemeTrigger";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -26,6 +27,14 @@ export default function Home() {
           <h2 className="mt-4 font-serif text-5xl italic md:text-7xl">
             Nuestra selección de temporada
           </h2>
+
+          <ImageReveal className="mt-12 aspect-[16/9] max-w-4xl rounded-2xl">
+            <img
+              src="/56c75670-5516-48e6-bd45-afb174683adb.png"
+              alt="Extracción de café de especialidad en Cafetto"
+              className="h-full w-full object-cover"
+            />
+          </ImageReveal>
         </section>
       </SectionThemeTrigger>
     </main>
