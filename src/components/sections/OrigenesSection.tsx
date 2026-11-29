@@ -115,16 +115,17 @@ export function OrigenesSection() {
         const getX = () => -(track.scrollWidth - window.innerWidth);
 
         gsap.to(track, {
-          x: getX,            // valor calculado dinámicamente en cada refresh
-          ease: "none",       // ease: "none" obligatorio con scrub para 1:1 con scroll
+          x: getX, // valor calculado dinámicamente en cada refresh
+          ease: "none", // ease: "none" obligatorio con scrub para 1:1 con scroll
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            // end también es una función para recalcularse en cada resize
-            end: () => `+=${track.scrollWidth - window.innerWidth}`,
-            pin: true,                 // fijar la sección durante el scroll horizontal
-            scrub: 1,                  // 1s de suavizado
-            anticipatePin: 1,          // evita el salto visual al activar el pin
+            // Multiplicamos por 1.5 para que el recorrido se sienta pausado y editorial,
+            // en lugar de terminar en un par de golpes de rueda.
+            end: () => `+=${(track.scrollWidth - window.innerWidth) * 1.5}`,
+            pin: true, // fijar la sección durante el scroll horizontal
+            scrub: 1, // 1s de suavizado
+            anticipatePin: 1, // evita el salto visual al activar el pin
             invalidateOnRefresh: true, // recalcular x y end si la ventana cambia de tamaño
           },
         });
@@ -174,7 +175,7 @@ export function OrigenesSection() {
           <article
             key={origen.id}
             data-cursor="Explorar"
-            className={`flex w-[80vw] flex-shrink-0 flex-col justify-between rounded-2xl p-8 md:w-[40vw] lg:w-[30vw] ${origen.color} ${origen.textColor}`}
+            className={`flex w-[80vw] flex-shrink-0 flex-col justify-between rounded-2xl p-8 md:w-[48vw] lg:w-[42vw] ${origen.color} ${origen.textColor}`}
             style={{ minHeight: "65vh" }}
           >
             {/* Cabecera de la tarjeta */}
