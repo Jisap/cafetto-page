@@ -36,7 +36,7 @@ export function HistoriaSection() {
 
   useIsomorphicLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      const words = textRef.current?.querySelectorAll("[data-word]");
+      const words = textRef.current?.querySelectorAll("[data-word]"); //words son cada una de las palabras, se les asigna data-word para poder identificarlas y aplicarles el efecto
       if (!words?.length) return;
 
       words.forEach((word) => {
