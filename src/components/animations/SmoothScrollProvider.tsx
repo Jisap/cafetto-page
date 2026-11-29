@@ -8,6 +8,12 @@ import {
   type ReactNode,
 } from "react";
 import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+// Registrar ScrollTrigger una sola vez, en el módulo (fuera del componente).
+// GSAP permite llamar a registerPlugin múltiples veces sin problema.
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Contexto que expone la instancia de Lenis a toda la aplicación.
@@ -93,24 +99,38 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     // usarla sin prop-drilling (via `useLenis` o `useSmoothScrollTo`).
     setLenis(lenisInstance);
 
-    let rafId = 0;
+    // 4. Sincronización Lenis ↔ GSAP ScrollTrigger.
+    // Sin esto, ScrollTrigger lee `window.scrollY` nativo, que con Lenis activo
+    // nunca coincide con la posición visual interpolada → los triggers se disparan
+    // en el momento equivocado y los scrub animations se ven entrecortados.
+    // La solución oficial: alimentar ScrollTrigger desde el evento scroll de Lenis
+    // y usar el ticker de GSAP como único loop de animación (en lugar de rAF propio).
+    lenisInstance.on("scroll", ScrollTrigger.update);
 
-    // 4. Loop de animación: Vincula el cálculo de Lenis al ciclo de pintura del navegador.
-    // Esto es más eficiente y estable que depender solo de eventos de scroll nativos.
-    function raf(time: number) {
-      lenisInstance.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
+    // Usamos gsap.ticker en lugar de un requestAnimationFrame manual para que
+    // GSAP controle el orden de actualizaciones (Lenis → ScrollTrigger → renders).
+    const tickerCallback = (time: number) => {
+      lenisInstance.raf(time * 1000); // gsap.ticker pasa segundos; Lenis espera ms
+    };
+    gsap.ticker.add(tickerCallback);
+    // lagSmoothing(0) desactiva la compensación de lag de GSAP, que podría
+    // introducir frames artificiales y desincronizar el parallax.
+    gsap.ticker.lagSmoothing(0);
+
+    // Forzar un refresh de ScrollTrigger para calcular posiciones correctas
+    // después de que Lenis haya tomado el control del scroll.
+    ScrollTrigger.refresh();
 
     // Iniciar el loop
-    rafId = requestAnimationFrame(raf);
+    const rafId = 0; // ya no usamos rAF propio; lo gestiona gsap.ticker
 
     // 5. Cleanup: Función de limpieza esencial para React.
     // Se ejecuta al desmontar el componente o antes de re-ejecutar el efecto.
     return () => {
-      cancelAnimationFrame(rafId); // Detiene el loop de animación
+      gsap.ticker.remove(tickerCallback); // Desconectar Lenis del ticker de GSAP
       lenisInstance.destroy(); // Elimina event listeners internos y restaura el scroll nativo
       setLenis(null); // Limpia el contexto para evitar referencias obsoletas
+      void rafId; // rafId ya no se usa (gestionado por gsap.ticker), suprime el warning de linting
     };
   }, []); // Array vacío: solo se inicializa una vez al montar el componente
 
