@@ -78,17 +78,22 @@ const ORIGENES = [
  *    visualmente la sección no se mueve.
  *
  * 2. **Traducción horizontal**: Mientras la sección está pinada, animamos el
- *    carril interior con `xPercent` (o `x`) hacia la izquierda, creando la
- *    ilusión de scroll horizontal.
+ *    carril interior con `x` hacia la izquierda, creando la ilusión de scroll
+ *    horizontal. El valor es negativo para desplazar de derecha a izquierda.
  *
  * 3. **Cálculo del recorrido**: El valor de `x` que necesitamos es exactamente
  *    la diferencia entre el ancho del carril y el ancho del viewport.
- *    Usamos `-(track.scrollWidth - track.clientWidth)px` calculado en JS
- *    para que sea correcto en cualquier tamaño de pantalla.
+ *    Usamos una función lambda `() => -(track.scrollWidth - window.innerWidth)`
+ *    para que se recalcule en cada resize con `invalidateOnRefresh: true`.
  *
- * 4. **end dinámico**: `end` se calcula como `"+=${totalWidth}"` para que la
- *    sección permanezca pinada exactamente el tiempo que se tarda en recorrer
- *    todo el carril. Sin esto, el pin terminaría antes o después de lo necesario.
+ * 4. **end dinámico**: `end` también es una función para recalcularse en resize.
+ *    Sin esto, el pin terminaría antes o después de lo necesario.
+ *
+ * IMPORTANTE — Dos errores comunes:
+ * - `ScrollTrigger.matchMedia` está deprecado desde GSAP 3.11. Usar `gsap.matchMedia()`.
+ * - `overflow-hidden` en el elemento pinado (o sus padres) rompe el pin porque
+ *   GSAP necesita poder mover el elemento fuera de sus límites originales.
+ *   Nunca pongas overflow-hidden en la sección que se va a pinar.
  */
 export function OrigenesSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -100,32 +105,34 @@ export function OrigenesSection() {
     if (!section || !track) return;
 
     const ctx = gsap.context(() => {
-      // Calculamos el ancho total a desplazar ANTES de crear el ScrollTrigger,
-      // ya que la función de matchMedia puede ejecutarse en cualquier momento.
-      const getScrollDistance = () =>
-        track.scrollWidth - track.clientWidth;
+      // gsap.matchMedia() es la API moderna (GSAP 3.11+).
+      // ScrollTrigger.matchMedia() está deprecado y eliminado en versiones recientes.
+      const mm = gsap.matchMedia();
 
-      // Usamos matchMedia de GSAP para activar el horizontal scroll solo
-      // en pantallas >= 768px (en móvil dejamos scroll vertical normal).
-      ScrollTrigger.matchMedia({
-        "(min-width: 768px)": () => {
-          const scrollDistance = getScrollDistance();
+      mm.add("(min-width: 768px)", () => {
+        // Función que calcula el desplazamiento real en el momento de ejecutarse
+        // y cada vez que el viewport cambia de tamaño (invalidateOnRefresh).
+        const getX = () => -(track.scrollWidth - window.innerWidth);
 
-          gsap.to(track, {
-            x: () => -getScrollDistance(), // recalculado en cada resize
-            ease: "none",                  // movimiento 1:1 con el scroll
-            scrollTrigger: {
-              trigger: section,
-              start: "top top",
-              // end se calcula dinámicamente para que el pin dure exactamente
-              // lo que se tarda en recorrer todo el carril horizontal.
-              end: () => `+=${scrollDistance}`,
-              pin: true,                   // fijar la sección mientras dura el scroll horizontal
-              scrub: 1,                    // 1s de suavizado para movimiento fluido
-              invalidateOnRefresh: true,   // recalcular `x` y `end` si la ventana cambia de tamaño
-            },
-          });
-        },
+        gsap.to(track, {
+          x: getX,            // valor calculado dinámicamente en cada refresh
+          ease: "none",       // ease: "none" obligatorio con scrub para 1:1 con scroll
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            // end también es una función para recalcularse en cada resize
+            end: () => `+=${track.scrollWidth - window.innerWidth}`,
+            pin: true,                 // fijar la sección durante el scroll horizontal
+            scrub: 1,                  // 1s de suavizado
+            anticipatePin: 1,          // evita el salto visual al activar el pin
+            invalidateOnRefresh: true, // recalcular x y end si la ventana cambia de tamaño
+          },
+        });
+
+        // Función de cleanup que matchMedia llama al salir del breakpoint
+        return () => {
+          gsap.set(track, { x: 0 }); // resetear posición si se reduce la ventana
+        };
       });
     }, sectionRef);
 
@@ -136,7 +143,7 @@ export function OrigenesSection() {
     <section
       id="origenes"
       ref={sectionRef}
-      className="overflow-hidden bg-crema"
+      className="bg-crema"
     >
       {/* Cabecera de sección (dentro del pin, siempre visible) */}
       <div className="mx-auto max-w-7xl px-6 pb-8 pt-24 md:px-12">
