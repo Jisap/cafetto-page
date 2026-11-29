@@ -1,3 +1,4 @@
+import { InfiniteMarquee } from "@/components/animations/InfiniteMarquee";
 import { SectionThemeTrigger } from "@/components/animations/SectionThemeTrigger";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { HistoriaSection } from "@/components/sections/HistoriaSection";
@@ -9,6 +10,7 @@ export default function Home() {
       <SectionThemeTrigger bg="#f6f1ea" fg="#1c1512">
         <HeroSection />
         <HistoriaSection />
+        <InfiniteMarquee />
         <OrigenesSection />
       </SectionThemeTrigger>
 
