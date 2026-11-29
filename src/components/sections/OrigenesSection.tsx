@@ -96,8 +96,8 @@ const ORIGENES = [
  *   Nunca pongas overflow-hidden en la sección que se va a pinar.
  */
 export function OrigenesSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);  // Representa la sección completa
+  const trackRef = useRef<HTMLDivElement>(null); // Representa el carril horizontal
 
   useIsomorphicLayoutEffect(() => {
     const section = sectionRef.current;
@@ -109,13 +109,23 @@ export function OrigenesSection() {
       // ScrollTrigger.matchMedia() está deprecado y eliminado en versiones recientes.
       const mm = gsap.matchMedia();
 
+      // Define un breakpoint para pantallas de 768px o más
       mm.add("(min-width: 768px)", () => {
         // Función que calcula el desplazamiento real en el momento de ejecutarse
         // y cada vez que el viewport cambia de tamaño (invalidateOnRefresh).
         const getX = () => -(track.scrollWidth - window.innerWidth);
 
+        // Skew dinámico ligado a la velocidad del scroll:
+        // quickTo permite actualizar skewX a 60fps sin crear tweens nuevos.
+        const cards = track.querySelectorAll("[data-origin-card]");
+        const skewTo = gsap.quickTo(cards, "skewX", {
+          duration: 0.4,
+          ease: "power3.out",
+        });
+        const clampSkew = gsap.utils.clamp(-8, 8);
+
         gsap.to(track, {
-          x: getX, // valor calculado dinámicamente en cada refresh
+          x: getX,      // valor calculado dinámicamente en cada refresh
           ease: "none", // ease: "none" obligatorio con scrub para 1:1 con scroll
           scrollTrigger: {
             trigger: section,
@@ -127,12 +137,18 @@ export function OrigenesSection() {
             scrub: 1, // 1s de suavizado
             anticipatePin: 1, // evita el salto visual al activar el pin
             invalidateOnRefresh: true, // recalcular x y end si la ventana cambia de tamaño
+            onUpdate: (self) => {
+              // Convertimos la velocidad (px/s) en un ángulo suave limitado a [-8deg, 8deg]
+              const skew = clampSkew(self.getVelocity() / -300);
+              skewTo(skew);
+            },
           },
         });
 
         // Función de cleanup que matchMedia llama al salir del breakpoint
         return () => {
           gsap.set(track, { x: 0 }); // resetear posición si se reduce la ventana
+          gsap.set(cards, { skewX: 0 });
         };
       });
     }, sectionRef);
@@ -154,12 +170,15 @@ export function OrigenesSection() {
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-espresso/10" />
         </div>
+
         <h2 className="font-serif text-4xl italic leading-tight text-espresso md:text-5xl">
           Cuatro países,<br />un mismo rigor
         </h2>
+
         <p className="mt-3 font-mono text-xs uppercase tracking-widest text-roast/50 md:hidden">
           ← Desliza para explorar
         </p>
+
         <p className="mt-3 hidden font-mono text-xs uppercase tracking-widest text-roast/50 md:block">
           Scroll para explorar →
         </p>
@@ -174,8 +193,9 @@ export function OrigenesSection() {
         {ORIGENES.map((origen) => (
           <article
             key={origen.id}
+            data-origin-card
             data-cursor="Explorar"
-            className={`flex w-[80vw] flex-shrink-0 flex-col justify-between rounded-2xl p-8 md:w-[48vw] lg:w-[42vw] ${origen.color} ${origen.textColor}`}
+            className={`flex w-[80vw] flex-shrink-0 flex-col justify-between rounded-2xl p-8 will-change-transform md:w-[48vw] lg:w-[42vw] ${origen.color} ${origen.textColor}`}
             style={{ minHeight: "65vh" }}
           >
             {/* Cabecera de la tarjeta */}
