@@ -29,7 +29,7 @@ import { useCart } from "@/lib/cart-context";
 const DRAWER_VARIANTS = {
   hidden: { x: "100%" },
   visible: {
-    x: 0,
+    x: "0%",
     transition: { type: "spring", stiffness: 320, damping: 36 },
   },
   exit: {
