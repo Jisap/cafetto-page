@@ -3,6 +3,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ImageReveal } from "@/components/animations/ImageReveal";
+import {
+  SpringSelector,
+  TAMANO_OPTIONS,
+  TUESTE_OPTIONS,
+} from "@/components/ui/SpringSelector";
 import { useCart } from "@/lib/cart-context";
 import {
   MENU_CATEGORIES,
@@ -180,6 +185,23 @@ export function CartaSection() {
                   </span>
                 ))}
               </div>
+
+              {selectedItem.category !== "pasteleria" && (
+                <div className="mt-6 space-y-4">
+                  <SpringSelector
+                    label="Tamaño"
+                    layoutId="modal-tamano-pill"
+                    options={TAMANO_OPTIONS}
+                    defaultValue="doppio"
+                  />
+                  <SpringSelector
+                    label="Tueste"
+                    layoutId="modal-tueste-pill"
+                    options={TUESTE_OPTIONS}
+                    defaultValue="medium"
+                  />
+                </div>
+              )}
 
               <div className="mt-8 flex items-center justify-between border-t border-crema/10 pt-6">
                 <span className="font-serif text-3xl tabular-nums">
