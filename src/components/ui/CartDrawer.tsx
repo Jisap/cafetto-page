@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useCart } from "@/lib/cart-context";
 
 /**
@@ -26,7 +26,7 @@ import { useCart } from "@/lib/cart-context";
  *    progresivo mediante `staggerChildren` en las variantes del contenedor.
  */
 
-const DRAWER_VARIANTS = {
+const DRAWER_VARIANTS: Variants = {
   hidden: { x: "100%" },
   visible: {
     x: "0%",
@@ -34,18 +34,18 @@ const DRAWER_VARIANTS = {
   },
   exit: {
     x: "100%",
-    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
   },
 };
 
-const LIST_VARIANTS = {
+const LIST_VARIANTS: Variants = {
   hidden: {},
   visible: {
     transition: { staggerChildren: 0.07, delayChildren: 0.15 },
   },
 };
 
-const ITEM_VARIANTS = {
+const ITEM_VARIANTS: Variants = {
   hidden: { opacity: 0, x: 24 },
   visible: { opacity: 1, x: 0, transition: { duration: 0.3 } },
 };
