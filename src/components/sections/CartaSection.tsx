@@ -1,0 +1,133 @@
+"use client";
+
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ImageReveal } from "@/components/animations/ImageReveal";
+import {
+  MENU_CATEGORIES,
+  MENU_ITEMS,
+  type MenuCategory,
+} from "@/lib/menu-data";
+
+/**
+ * Sección Carta con tabs animados mediante `layoutId` de Framer Motion.
+ *
+ * @description
+ * `layoutId="carta-active-tab"` le indica a Motion que el indicador visual
+ * es el *mismo* elemento entre renders: al cambiar de pestaña, calcula la
+ * diferencia de posición/tamaño (técnica FLIP) y la anima con física *spring*.
+ */
+export function CartaSection() {
+  const [activeCategory, setActiveCategory] =
+    useState<MenuCategory>("espresso");
+
+  const filteredItems = MENU_ITEMS.filter(
+    (item) => item.category === activeCategory
+  );
+
+  return (
+    <section
+      id="carta"
+      className="mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-6 py-32 md:px-12"
+    >
+      <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <span className="font-mono text-xs uppercase tracking-widest text-caramel">
+            04 / Carta
+          </span>
+          <h2 className="mt-4 font-serif text-5xl italic md:text-7xl">
+            Nuestra selección de temporada
+          </h2>
+        </div>
+
+        {/* Tabs con indicador compartido via layoutId */}
+        <div
+          role="tablist"
+          aria-label="Categorías de la carta"
+          className="flex flex-wrap gap-2 rounded-full border border-crema/15 bg-crema/5 p-1.5"
+        >
+          {MENU_CATEGORIES.map((category) => {
+            const isActive = activeCategory === category.id;
+            return (
+              <button
+                key={category.id}
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveCategory(category.id)}
+                className={`relative rounded-full px-5 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
+                  isActive ? "text-espresso" : "text-crema/70 hover:text-crema"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="carta-active-tab"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-crema"
+                  />
+                )}
+                <span className="relative z-10">{category.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Grid de productos con AnimatePresence */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeCategory}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {filteredItems.map((item) => (
+            <article
+              key={item.id}
+              data-cursor="Ver"
+              className="group flex flex-col justify-between rounded-2xl border border-crema/10 bg-crema/5 p-7 transition-colors hover:border-caramel/40 hover:bg-crema/10"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-4">
+                  <span className="font-mono text-[11px] uppercase tracking-widest text-caramel">
+                    {item.origin}
+                  </span>
+                  <span className="font-mono text-sm tabular-nums text-crema">
+                    {item.price.toFixed(2)} €
+                  </span>
+                </div>
+                <h3 className="mt-3 font-serif text-3xl italic text-crema">
+                  {item.name}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-crema/70">
+                  {item.description}
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                {item.notes.map((note) => (
+                  <span
+                    key={note}
+                    className="rounded-full border border-crema/15 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-latte"
+                  >
+                    {note}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Imagen editorial con ImageReveal */}
+      <ImageReveal className="mt-16 aspect-[21/9] w-full rounded-2xl">
+        <img
+          src="/56c75670-5516-48e6-bd45-afb174683adb.png"
+          alt="Extracción de café de especialidad en Cafetto"
+          className="h-full w-full object-cover"
+        />
+      </ImageReveal>
+    </section>
+  );
+}
