@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ImageReveal } from "@/components/animations/ImageReveal";
+import { useCart } from "@/lib/cart-context";
 import {
   MENU_CATEGORIES,
   MENU_ITEMS,
@@ -19,9 +20,9 @@ import {
  * diferencia de posición/tamaño (técnica FLIP) y la anima con física *spring*.
  */
 export function CartaSection() {
-  const [activeCategory, setActiveCategory] =
-    useState<MenuCategory>("espresso");
+  const [activeCategory, setActiveCategory] = useState<MenuCategory>("espresso");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const { addItem } = useCart();
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -186,7 +187,10 @@ export function CartaSection() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setSelectedItem(null)}
+                  onClick={() => {
+                    addItem(selectedItem);
+                    setSelectedItem(null);
+                  }}
                   className="rounded-full bg-crema px-6 py-3 font-mono text-xs uppercase tracking-widest text-espresso transition-colors hover:bg-latte"
                 >
                   Añadir al pedido
