@@ -121,12 +121,28 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     // después de que Lenis haya tomado el control del scroll.
     ScrollTrigger.refresh();
 
+    // 4b. Recalcular ScrollTrigger cuando terminen de cargar las fuentes web
+    // (Instrument_Serif cambia alturas de línea respecto al fallback) y cuando
+    // cambie la altura del body (lazy images, acordeones, etc.).
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    const scheduleRefresh = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 150);
+    };
+
+    document.fonts?.ready.then(scheduleRefresh);
+
+    const resizeObserver = new ResizeObserver(scheduleRefresh);
+    resizeObserver.observe(document.body);
+
     // Iniciar el loop
     const rafId = 0; // ya no usamos rAF propio; lo gestiona gsap.ticker
 
     // 5. Cleanup: Función de limpieza esencial para React.
     // Se ejecuta al desmontar el componente o antes de re-ejecutar el efecto.
     return () => {
+      clearTimeout(refreshTimer);
+      resizeObserver.disconnect();
       gsap.ticker.remove(tickerCallback); // Desconectar Lenis del ticker de GSAP
       lenisInstance.destroy(); // Elimina event listeners internos y restaura el scroll nativo
       setLenis(null); // Limpia el contexto para evitar referencias obsoletas
