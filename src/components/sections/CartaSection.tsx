@@ -22,25 +22,39 @@ import {
  * Sección Carta con tabs animados mediante `layoutId` de Framer Motion.
  *
  * @description
- * `layoutId="carta-active-tab"` le indica a Motion que el indicador visual
- * es el *mismo* elemento entre renders: al cambiar de pestaña, calcula la
- * diferencia de posición/tamaño (técnica FLIP) y la anima con física *spring*.
+ * Este componente gestiona una sección completa de menú/carta con tres capas visuales:
+ * 1. Tabs con indicador compartido (FLIP animation)
+ * 2. Grid de productos con transición entre categorías
+ * 3. Modal de detalle con shared element transition desde la tarjeta
+ *
+ * @requires CartProvider - Debe estar envuelto en el contexto del carrito
+ * @requires ToastProvider - Debe estar envuelto en el contexto de notificaciones
  */
 export function CartaSection() {
+  // Estado local: categoría activa en los tabs
   const [activeCategory, setActiveCategory] = useState<MenuCategory>("espresso");
+
+  // Estado local: item seleccionado para mostrar en modal (null = modal cerrado)
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+
+  // Hooks de contexto para carrito y notificaciones
   const { addItem } = useCart();
   const { notify } = useToast();
 
+  // Efecto para cerrar el modal con la tecla Escape
+  // Se registra un listener global que se limpia al desmontar o cambiar selectedItem
   useEffect(() => {
     if (!selectedItem) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelectedItem(null);
     };
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedItem]);
 
+  // Filtrar items según la categoría activa
   const filteredItems = MENU_ITEMS.filter(
     (item) => item.category === activeCategory
   );
@@ -50,6 +64,7 @@ export function CartaSection() {
       id="carta"
       className="mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-6 py-32 md:px-12"
     >
+      {/* Header de la sección con título y tabs */}
       <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <span className="font-mono text-xs uppercase tracking-widest text-caramel">
@@ -60,9 +75,10 @@ export function CartaSection() {
           </h2>
         </div>
 
-        {/* Tabs con indicador compartido via layoutId.
-            En móvil: grid 2 columnas para que quepan sin desbordarse.
-            En desktop: fila única con rounded-full. */}
+        {/* Tabs de categorías con indicador animado compartido
+            - Móvil: grid 2 columnas para evitar desbordamiento
+            - Desktop: fila única con rounded-full
+            - El indicador pill usa layoutId para animar su movimiento entre tabs */}
         <div
           role="tablist"
           aria-label="Categorías de la carta"
@@ -79,6 +95,10 @@ export function CartaSection() {
                 className={`relative shrink-0 whitespace-nowrap rounded-full px-5 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${isActive ? "text-espresso" : "text-crema/70 hover:text-crema"
                   }`}
               >
+                {/* Indicador visual del tab activo
+                    layoutId="carta-active-tab" le dice a Motion que este es el MISMO elemento
+                    entre renders. Al cambiar de tab, calcula la diferencia de posición/tamaño
+                    (técnica FLIP) y la anima con física spring */}
                 {isActive && (
                   <motion.span
                     layoutId="carta-active-tab"
@@ -93,7 +113,10 @@ export function CartaSection() {
         </div>
       </div>
 
-      {/* Grid de productos con AnimatePresence */}
+      {/* Grid de productos con transición animada entre categorías
+          AnimatePresence mode="wait" asegura que la animación de salida termine
+          antes de que empiece la entrada de la nueva categoría.
+          El key={activeCategory} fuerza a React a desmontar/remontar el grid */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeCategory}
@@ -105,6 +128,9 @@ export function CartaSection() {
         >
           {filteredItems.map((item) => (
             <TiltCard key={item.id}>
+              {/* Tarjeta de producto con shared element transition
+                  layoutId={`card-${item.id}`} permite que esta tarjeta se transforme
+                  en el modal cuando se hace click (shared element transition) */}
               <motion.article
                 layoutId={`card-${item.id}`}
                 onClick={() => setSelectedItem(item)}
@@ -128,6 +154,7 @@ export function CartaSection() {
                   </p>
                 </div>
 
+                {/* Notas de cata como chips */}
                 <div className="mt-6 flex flex-wrap gap-2">
                   {item.notes.map((note) => (
                     <span
@@ -144,9 +171,12 @@ export function CartaSection() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Modal de detalle con Shared Element Transition */}
+      {/* Modal de detalle del producto
+          Solo se monta si selectedItem no es null.
+          Usa AnimatePresence para animar entrada/salida del overlay */}
       <AnimatePresence>
         {selectedItem && (
+          // Overlay del modal (click fuera cierra)
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -154,9 +184,12 @@ export function CartaSection() {
             onClick={() => setSelectedItem(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/80 p-6 backdrop-blur-sm"
           >
+            {/* Contenido del modal con shared element transition
+                El layoutId compartido con la tarjeta permite que Framer Motion
+                interpole posición, tamaño y border-radius entre ambos */}
             <motion.div
               layoutId={`card-${selectedItem.id}`}
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()} // Evita que click en contenido cierre el modal
               className="w-full max-w-lg rounded-3xl border border-crema/15 bg-roast p-8 text-crema shadow-2xl"
             >
               <div className="flex items-start justify-between gap-4">
@@ -179,6 +212,7 @@ export function CartaSection() {
                 {selectedItem.description}
               </p>
 
+              {/* Notas de cata en el modal */}
               <div className="mt-6 flex flex-wrap gap-2">
                 {selectedItem.notes.map((note) => (
                   <span
@@ -190,6 +224,7 @@ export function CartaSection() {
                 ))}
               </div>
 
+              {/* Selectores de configuración (solo para bebidas, no pastelería) */}
               {selectedItem.category !== "pasteleria" && (
                 <div className="mt-6 space-y-4">
                   <SpringSelector
@@ -207,6 +242,7 @@ export function CartaSection() {
                 </div>
               )}
 
+              {/* Footer del modal con precio y botón de añadir al carrito */}
               <div className="mt-8 flex items-center justify-between border-t border-crema/10 pt-6">
                 <span className="font-serif text-3xl tabular-nums">
                   {selectedItem.price.toFixed(2)} €
@@ -214,6 +250,7 @@ export function CartaSection() {
                 <button
                   type="button"
                   onClick={() => {
+                    // Añadir al carrito, mostrar notificación y cerrar modal
                     addItem(selectedItem);
                     notify(`${selectedItem.name} añadido`, selectedItem.origin);
                     setSelectedItem(null);
@@ -228,7 +265,7 @@ export function CartaSection() {
         )}
       </AnimatePresence>
 
-      {/* Imagen editorial con ImageReveal */}
+      {/* Imagen editorial con efecto reveal animado */}
       <ImageReveal className="mt-16 aspect-[21/9] w-full rounded-2xl">
         <img
           src="/56c75670-5516-48e6-bd45-afb174683adb.png"
