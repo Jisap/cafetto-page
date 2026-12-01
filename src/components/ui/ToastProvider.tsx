@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-6 bottom-6 z-50 flex w-full max-w-xs flex-col gap-2.5"
+        className="pointer-events-none fixed left-6 bottom-6 z-50 flex w-full max-w-xs flex-col gap-2.5"
       >
         <AnimatePresence mode="popLayout">
           {toasts.map((toast) => (
@@ -62,13 +62,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               layout
               initial={{ opacity: 0, y: 24, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 80, scale: 0.94 }}
+              exit={{ opacity: 0, x: -80, scale: 0.94 }}
               transition={{ type: "spring", stiffness: 380, damping: 28 }}
               drag="x"
-              dragConstraints={{ left: 0, right: 200 }}
+              dragConstraints={{ left: -200, right: 0 }}
               dragElastic={0.15}
               onDragEnd={(_, info) => {
-                if (info.offset.x > 70 || info.velocity.x > 300) {
+                if (info.offset.x < -70 || info.velocity.x < -300) {
                   dismiss(toast.id);
                 }
               }}
