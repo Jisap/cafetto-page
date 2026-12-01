@@ -27,6 +27,8 @@ export function CustomCursor() {
 
   // Estado solo para cambios discretos (aparición/desaparición y texto), 
   // NO para las coordenadas X/Y en tiempo real.
+  // `label` se rellena automáticamente desde el atributo HTML `data-cursor="..."`
+  // de cualquier elemento bajo el ratón (ej. <article data-cursor="Ver">).
   const [label, setLabel] = useState<string | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -61,6 +63,11 @@ export function CustomCursor() {
     };
 
     // 4. DELEGACIÓN DE EVENTOS: Detectar elementos con [data-cursor]
+    // Patrón: en lugar de pasar props o callbacks por toda la app, cualquier
+    // componente puede declarar `data-cursor="Texto"` en su JSX (por ejemplo
+    // `data-cursor="Explorar"` en OrigenesSection o `data-cursor="Ver"` en CartaSection).
+    // Al pasar por encima, `.closest("[data-cursor]")` sube por el DOM aunque el
+    // puntero esté sobre un hijo (un <h3> o <p>), lee el valor y expande el cursor.
     const handleMouseOver = (e: MouseEvent) => {
       // .closest() busca hacia arriba en el árbol DOM desde el elemento hovered
       const target = (e.target as HTMLElement | null)?.closest("[data-cursor]");
