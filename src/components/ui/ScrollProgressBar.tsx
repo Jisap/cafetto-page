@@ -12,8 +12,8 @@ import { motion, useScroll, useSpring } from "motion/react";
  * Se anima mediante `scaleX` (propiedad compositada en GPU).
  */
 export function ScrollProgressBar() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
+  const { scrollYProgress } = useScroll();     // controla el scroll de la página de 0 a 1
+  const scaleX = useSpring(scrollYProgress, {  // suaviza el scroll mediante springs
     stiffness: 180,
     damping: 28,
     restDelta: 0.001,

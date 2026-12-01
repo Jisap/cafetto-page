@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ImageReveal } from "@/components/animations/ImageReveal";
+import { TiltCard } from "@/components/animations/TiltCard";
 import {
   SpringSelector,
   TAMANO_OPTIONS,
@@ -101,41 +102,42 @@ export function CartaSection() {
           className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
         >
           {filteredItems.map((item) => (
-            <motion.article
-              key={item.id}
-              layoutId={`card-${item.id}`}
-              onClick={() => setSelectedItem(item)}
-              data-cursor="Ver"
-              className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-crema/10 bg-crema/5 p-7 transition-colors hover:border-caramel/40 hover:bg-crema/10"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-4">
-                  <span className="font-mono text-[11px] uppercase tracking-widest text-caramel">
-                    {item.origin}
-                  </span>
-                  <span className="font-mono text-sm tabular-nums text-crema">
-                    {item.price.toFixed(2)} €
-                  </span>
+            <TiltCard key={item.id}>
+              <motion.article
+                layoutId={`card-${item.id}`}
+                onClick={() => setSelectedItem(item)}
+                data-cursor="Ver"
+                className="group flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-crema/10 bg-crema/5 p-7 transition-colors hover:border-caramel/40 hover:bg-crema/10"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="font-mono text-[11px] uppercase tracking-widest text-caramel">
+                      {item.origin}
+                    </span>
+                    <span className="font-mono text-sm tabular-nums text-crema">
+                      {item.price.toFixed(2)} €
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-serif text-3xl italic text-crema">
+                    {item.name}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-crema/70">
+                    {item.description}
+                  </p>
                 </div>
-                <h3 className="mt-3 font-serif text-3xl italic text-crema">
-                  {item.name}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-crema/70">
-                  {item.description}
-                </p>
-              </div>
 
-              <div className="mt-6 flex flex-wrap gap-2">
-                {item.notes.map((note) => (
-                  <span
-                    key={note}
-                    className="rounded-full border border-crema/15 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-latte"
-                  >
-                    {note}
-                  </span>
-                ))}
-              </div>
-            </motion.article>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {item.notes.map((note) => (
+                    <span
+                      key={note}
+                      className="rounded-full border border-crema/15 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-latte"
+                    >
+                      {note}
+                    </span>
+                  ))}
+                </div>
+              </motion.article>
+            </TiltCard>
           ))}
         </motion.div>
       </AnimatePresence>
