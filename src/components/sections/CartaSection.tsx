@@ -10,6 +10,7 @@ import {
   TUESTE_OPTIONS,
 } from "@/components/ui/SpringSelector";
 import { useCart } from "@/lib/cart-context";
+import { useToast } from "@/components/ui/ToastProvider";
 import {
   MENU_CATEGORIES,
   MENU_ITEMS,
@@ -29,6 +30,7 @@ export function CartaSection() {
   const [activeCategory, setActiveCategory] = useState<MenuCategory>("espresso");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const { addItem } = useCart();
+  const { notify } = useToast();
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -213,6 +215,7 @@ export function CartaSection() {
                   type="button"
                   onClick={() => {
                     addItem(selectedItem);
+                    notify(`${selectedItem.name} añadido`, selectedItem.origin);
                     setSelectedItem(null);
                   }}
                   className="rounded-full bg-crema px-6 py-3 font-mono text-xs uppercase tracking-widest text-espresso transition-colors hover:bg-latte"
