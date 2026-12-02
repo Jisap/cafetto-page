@@ -1,6 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
+import { AromaParticles } from "@/components/three/AromaParticles";
 import { CoffeeBean } from "@/components/three/CoffeeBean";
 
 /**
@@ -35,6 +36,7 @@ export function HeroCanvas() {
           color="#b87333"
         />
         <CoffeeBean />
+        <AromaParticles />
       </Canvas>
     </div>
   );
