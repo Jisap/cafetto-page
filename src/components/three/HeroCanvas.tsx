@@ -3,6 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { AromaParticles } from "@/components/three/AromaParticles";
 import { CoffeeBean } from "@/components/three/CoffeeBean";
+import { SteamShader } from "@/components/three/SteamShader";
 
 /**
  * Canvas 3D base del Hero con iluminación cálida de tostadero.
@@ -35,6 +36,7 @@ export function HeroCanvas() {
           intensity={1.4}
           color="#b87333"
         />
+        <SteamShader />
         <CoffeeBean />
         <AromaParticles />
       </Canvas>
