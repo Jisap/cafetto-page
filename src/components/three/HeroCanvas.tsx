@@ -1,33 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import type { Mesh } from "three";
-
-/**
- * Malla provisional de estudio para validar luces, cámara y loop `useFrame`.
- * En el Commit 26 la sustituiremos por el grano de café 3D interactivo.
- */
-function RoastOrb() {
-  const meshRef = useRef<Mesh>(null);
-
-  useFrame((_, delta) => {
-    if (!meshRef.current) return;
-    meshRef.current.rotation.y += delta * 0.35;
-    meshRef.current.rotation.x += delta * 0.15;
-  });
-
-  return (
-    <mesh ref={meshRef} position={[1.4, 0.1, 0]}>
-      <icosahedronGeometry args={[1.15, 2]} />
-      <meshStandardMaterial
-        color="#3b261d"
-        roughness={0.35}
-        metalness={0.25}
-      />
-    </mesh>
-  );
-}
+import { Canvas } from "@react-three/fiber";
+import { CoffeeBean } from "@/components/three/CoffeeBean";
 
 /**
  * Canvas 3D base del Hero con iluminación cálida de tostadero.
@@ -60,7 +34,7 @@ export function HeroCanvas() {
           intensity={1.4}
           color="#b87333"
         />
-        <RoastOrb />
+        <CoffeeBean />
       </Canvas>
     </div>
   );
