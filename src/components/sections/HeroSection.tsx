@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TextReveal } from "@/components/animations/TextReveal";
-import { HeroCanvas } from "@/components/three/HeroCanvas";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
+
+const HeroCanvas = dynamic(
+  () => import("@/components/three/HeroCanvas").then((m) => m.HeroCanvas),
+  { ssr: false }
+);
 
 gsap.registerPlugin(ScrollTrigger);
 

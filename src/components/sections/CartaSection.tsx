@@ -1,15 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import { ImageReveal } from "@/components/animations/ImageReveal";
 import { TiltCard } from "@/components/animations/TiltCard";
-import { LiquidImage } from "@/components/three/LiquidImage";
 import {
   SpringSelector,
   TAMANO_OPTIONS,
   TUESTE_OPTIONS,
 } from "@/components/ui/SpringSelector";
+
+const LiquidImage = dynamic(
+  () => import("@/components/three/LiquidImage").then((m) => m.LiquidImage),
+  {
+    ssr: false,
+    loading: () => (
+      <img
+        src="/56c75670-5516-48e6-bd45-afb174683adb.png"
+        alt="Extracción de café de especialidad en Cafetto"
+        className="h-full w-full object-cover"
+      />
+    ),
+  }
+);
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
