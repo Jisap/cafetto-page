@@ -1,9 +1,11 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
+import { Sparkles } from "@react-three/drei";
 import { AromaParticles } from "@/components/three/AromaParticles";
 import { CoffeeBean } from "@/components/three/CoffeeBean";
 import { SteamShader } from "@/components/three/SteamShader";
+import { WarmHalo } from "@/components/three/WarmHalo";
 
 /**
  * Canvas 3D base del Hero con iluminación cálida de tostadero.
@@ -36,9 +38,24 @@ export function HeroCanvas() {
           intensity={1.4}
           color="#b87333"
         />
+        <directionalLight
+          position={[-4, 2, -3]}
+          intensity={1.2}
+          color="#d9c5b2"
+        />
+        <WarmHalo />
         <SteamShader />
         <CoffeeBean />
         <AromaParticles />
+        <Sparkles
+          position={[1.55, 0.1, 0]}
+          count={28}
+          scale={4}
+          size={1.6}
+          speed={0.3}
+          opacity={0.45}
+          color="#b87333"
+        />
       </Canvas>
     </div>
   );
