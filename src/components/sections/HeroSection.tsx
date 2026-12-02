@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TextReveal } from "@/components/animations/TextReveal";
+import { HeroCanvas } from "@/components/three/HeroCanvas";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 
@@ -96,6 +97,9 @@ export function HeroSection() {
           backgroundSize: "200px 200px",
         }}
       />
+
+      {/* Escena 3D de fondo con React Three Fiber */}
+      <HeroCanvas />
 
       {/* Capa 2: número editorial grande (parallax medio, desaparece al scrollear) */}
       <div
