@@ -109,13 +109,13 @@ export function HistoriaSection() {
 
       {/* Dato editorial lateral */}
       <div className="mt-20 flex items-start gap-8 border-t border-espresso/10 pt-10 md:ml-auto md:max-w-sm">
-        <span className="font-serif text-6xl italic text-caramel">3</span>
+        <span className="font-serif text-6xl italic text-caramel">4</span>
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-roast/60">
             Orígenes activos
           </p>
           <p className="mt-1 text-sm text-roast/80">
-            Etiopía, Colombia y Guatemala — cosecha 2025/26
+            Etiopía, Colombia, Guatemala y Kenia — cosecha 2025/26
           </p>
         </div>
       </div>
