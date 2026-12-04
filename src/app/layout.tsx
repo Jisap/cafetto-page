@@ -4,6 +4,7 @@ import { Preloader } from "@/components/animations/Preloader";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import { CartDrawer } from "@/components/ui/CartDrawer";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { Footer } from "@/components/ui/Footer";
 import { Navbar } from "@/components/ui/Navbar";
 import { NoiseOverlay } from "@/components/ui/NoiseOverlay";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
@@ -49,7 +50,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Preloader />
             <Navbar />
             <CartDrawer />
-            <SmoothScrollProvider>{children}</SmoothScrollProvider>
+            <SmoothScrollProvider>
+              <div className="relative z-10 flex flex-1 flex-col bg-background">
+                {children}
+              </div>
+              <Footer />
+            </SmoothScrollProvider>
           </ToastProvider>
         </CartProvider>
       </body>
