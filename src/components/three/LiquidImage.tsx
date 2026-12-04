@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -162,6 +162,23 @@ export function LiquidImage({ src, alt, className = "" }: LiquidImageProps) {
   // Refs para comunicar el estado del DOM al loop de animación de Three.js sin re-renders
   const hoveredRef = useRef(false);
   const mouseRef = useRef(new THREE.Vector2(0.5, 0.5));
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    setReducedMotion(
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }, []);
+
+  if (reducedMotion) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        className={`h-full w-full object-cover ${className}`}
+      />
+    );
+  }
 
   // Calcula la posición del mouse en coordenadas UV normalizadas (0.0 a 1.0)
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

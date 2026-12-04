@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { MotionProvider } from "@/components/animations/MotionProvider";
 import { Preloader } from "@/components/animations/Preloader";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import { CartDrawer } from "@/components/ui/CartDrawer";
@@ -42,7 +43,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-crema text-espresso selection:bg-caramel/20 selection:text-espresso">
-        <CartProvider>
+        <MotionProvider>
+          <CartProvider>
           <ToastProvider>
             <NoiseOverlay />
             <ScrollProgressBar />
@@ -57,7 +59,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Footer />
             </SmoothScrollProvider>
           </ToastProvider>
-        </CartProvider>
+          </CartProvider>
+        </MotionProvider>
       </body>
     </html>
   );

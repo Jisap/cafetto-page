@@ -35,9 +35,18 @@ export function HistoriaSection() {
   const textRef = useRef<HTMLParagraphElement>(null);
 
   useIsomorphicLayoutEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     const ctx = gsap.context(() => {
       const words = textRef.current?.querySelectorAll("[data-word]"); //words son cada una de las palabras, se les asigna data-word para poder identificarlas y aplicarles el efecto
       if (!words?.length) return;
+
+      if (prefersReducedMotion) {
+        gsap.set(words, { opacity: 1, color: "var(--color-espresso)" });
+        return;
+      }
 
       words.forEach((word) => {
         gsap.fromTo(

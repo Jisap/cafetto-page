@@ -42,6 +42,11 @@ export function HeroSection() {
   const contentRef = useRef<HTMLDivElement>(null);
 
   useIsomorphicLayoutEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
     const ctx = gsap.context(() => {
       // --- Capa 1: fondo de grano decorativo (parallax lento) ---
       // yPercent negativo → se mueve hacia arriba más lento que el scroll,
