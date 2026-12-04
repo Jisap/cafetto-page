@@ -5,6 +5,7 @@ import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvid
 import { CartDrawer } from "@/components/ui/CartDrawer";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { Navbar } from "@/components/ui/Navbar";
+import { NoiseOverlay } from "@/components/ui/NoiseOverlay";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { CartProvider } from "@/lib/cart-context";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-crema text-espresso selection:bg-caramel/20 selection:text-espresso">
         <CartProvider>
           <ToastProvider>
+            <NoiseOverlay />
             <ScrollProgressBar />
             <CustomCursor />
             <Preloader />
