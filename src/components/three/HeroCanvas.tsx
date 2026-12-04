@@ -1,12 +1,33 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
+import * as THREE from "three";
 import { AromaParticles } from "@/components/three/AromaParticles";
 import { CoffeeBean } from "@/components/three/CoffeeBean";
 import { SteamShader } from "@/components/three/SteamShader";
 import { WarmHalo } from "@/components/three/WarmHalo";
+
+/**
+ * Sincroniza la cámara 3D con el progreso de scroll del Hero.
+ * Al hacer scroll hacia abajo, la cámara se acerca sutilmente y bascula hacia arriba.
+ */
+function ScrollCameraRig() {
+  useFrame(({ camera }, delta) => {
+    const progress = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
+    const targetZ = 5.5 - progress * 1.4;
+    const targetY = progress * 0.65;
+    const targetRotX = -progress * 0.12;
+
+    const factor = Math.min(1, delta * 4);
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, factor);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, factor);
+    camera.rotation.x = THREE.MathUtils.lerp(camera.rotation.x, targetRotX, factor);
+  });
+
+  return null;
+}
 
 /**
  * Canvas 3D base del Hero con iluminación cálida de tostadero.
@@ -89,6 +110,9 @@ export function HeroCanvas() {
           />
 
           {/* === COMPONENTES 3D === */}
+
+          {/* Rig de cámara ligado al scroll */}
+          <ScrollCameraRig />
 
           {/* Halo cálido de fondo: gradiente radial que da profundidad y ambiente */}
           <WarmHalo />
