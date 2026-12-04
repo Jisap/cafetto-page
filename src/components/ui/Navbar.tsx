@@ -106,6 +106,12 @@ export function Navbar() {
               {item.label}
             </a>
           ))}
+          <Link
+            href="/tostadero"
+            className="font-mono text-xs uppercase tracking-widest text-espresso/70 transition-colors hover:text-espresso"
+          >
+            Tostadero
+          </Link>
         </nav>
 
         <a
