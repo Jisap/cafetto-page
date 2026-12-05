@@ -114,13 +114,21 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <a
-          href="#carta"
-          onClick={(e) => handleAnchorClick(e, "#carta")}
-          className="rounded-full bg-espresso px-5 py-2 font-mono text-xs uppercase tracking-widest text-crema transition-colors hover:bg-roast"
-        >
-          Pedir café
-        </a>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/tostadero"
+            className="font-mono text-xs uppercase tracking-widest text-espresso/70 transition-colors hover:text-espresso md:hidden"
+          >
+            Tostadero
+          </Link>
+          <a
+            href="#carta"
+            onClick={(e) => handleAnchorClick(e, "#carta")}
+            className="rounded-full bg-espresso px-5 py-2 font-mono text-xs uppercase tracking-widest text-crema transition-colors hover:bg-roast"
+          >
+            Pedir café
+          </a>
+        </div>
       </div>
     </header>
   );

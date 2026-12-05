@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   motion,
   useMotionValue,
@@ -49,6 +49,13 @@ export function TiltCard({
   maxTilt = 8,
 }: TiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [disabled, setDisabled] = useState(false);
+
+  useEffect(() => {
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isTouch || reduced) setDisabled(true);
+  }, []);
 
   // ============================================================
   // PASO 1: MotionValues (Valores reactivos fuera de React)
@@ -98,6 +105,7 @@ export function TiltCard({
   // HANDLER: Movimiento del mouse
   // ============================================================
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (disabled) return;
     const el = cardRef.current;
     if (!el) return;
 

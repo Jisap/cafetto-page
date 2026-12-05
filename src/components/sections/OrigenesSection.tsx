@@ -184,20 +184,21 @@ export function OrigenesSection() {
         </p>
       </div>
 
-      {/* Carril horizontal de tarjetas */}
-      <div
-        ref={trackRef}
-        className="flex gap-4 px-6 pb-16 md:gap-6 md:px-12"
-        style={{ width: "max-content" }} // necesario para que scrollWidth > clientWidth
-      >
-        {ORIGENES.map((origen) => (
-          <article
-            key={origen.id}
-            data-origin-card
-            data-cursor="Explorar"
-            className={`flex w-[80vw] flex-shrink-0 flex-col justify-between rounded-2xl p-8 will-change-transform md:w-[48vw] lg:w-[42vw] ${origen.color} ${origen.textColor}`}
-            style={{ minHeight: "65vh" }}
-          >
+      {/* Carril horizontal de tarjetas (en móvil: swipe nativo con snap; en desktop: pin GSAP) */}
+      <div className="overflow-x-auto snap-x snap-mandatory md:overflow-visible">
+        <div
+          ref={trackRef}
+          className="flex gap-4 px-6 pb-16 md:gap-6 md:px-12"
+          style={{ width: "max-content" }} // necesario para que scrollWidth > clientWidth
+        >
+          {ORIGENES.map((origen) => (
+            <article
+              key={origen.id}
+              data-origin-card
+              data-cursor="Explorar"
+              className={`flex w-[80vw] flex-shrink-0 snap-center flex-col justify-between rounded-2xl p-8 will-change-transform md:w-[48vw] lg:w-[42vw] ${origen.color} ${origen.textColor}`}
+              style={{ minHeight: "65vh" }}
+            >
             {/* Cabecera de la tarjeta */}
             <div className="flex items-start justify-between">
               <span
@@ -245,6 +246,7 @@ export function OrigenesSection() {
             </p>
           </article>
         ))}
+        </div>
       </div>
     </section>
   );
