@@ -17,7 +17,7 @@ const LiquidImage = dynamic(
     ssr: false,
     loading: () => (
       <img
-        src="/56c75670-5516-48e6-bd45-afb174683adb.png"
+        src={encodeURI("/café artesanal-06.png")}
         alt="Extracción de café de especialidad en Cafetto"
         className="h-full w-full object-cover"
       />
@@ -205,7 +205,7 @@ export function CartaSection() {
             <motion.div
               layoutId={`card-${selectedItem.id}`}
               onClick={(e) => e.stopPropagation()} // Evita que click en contenido cierre el modal
-              className="w-full max-w-lg rounded-3xl border border-crema/15 bg-roast p-8 text-crema shadow-2xl"
+              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-crema/15 bg-roast p-6 text-crema shadow-2xl sm:p-8"
             >
               <div className="flex items-start justify-between gap-4">
                 <span className="font-mono text-xs uppercase tracking-widest text-caramel">
@@ -281,9 +281,9 @@ export function CartaSection() {
       </AnimatePresence>
 
       {/* Imagen editorial con efecto reveal animado + distorsión líquida WebGL */}
-      <ImageReveal className="mt-16 aspect-[21/9] w-full rounded-2xl">
+      <ImageReveal className="mt-16 aspect-[4/3] w-full rounded-2xl md:aspect-[21/9]">
         <LiquidImage
-          src="/56c75670-5516-48e6-bd45-afb174683adb.png"
+          src={encodeURI("/café artesanal-06.png")}
           alt="Extracción de café de especialidad en Cafetto"
         />
       </ImageReveal>

@@ -132,7 +132,7 @@ export function HeroSection() {
           as="h1"
           text="El arte lento de la extracción perfecta."
           delay={2.1}
-          className="font-serif text-6xl leading-[0.95] tracking-tight text-espresso md:text-8xl lg:text-9xl"
+          className="font-serif text-5xl leading-[0.95] tracking-tight text-espresso sm:text-6xl md:text-8xl lg:text-9xl"
         />
 
         <TextReveal

@@ -21,6 +21,7 @@ const ORIGENES = [
     color: "bg-roast",
     textColor: "text-crema",
     accentColor: "text-caramel",
+    image: "/café artesanal-01.png",
   },
   {
     id: "colombia",
@@ -35,6 +36,7 @@ const ORIGENES = [
     color: "bg-sage",
     textColor: "text-crema",
     accentColor: "text-latte",
+    image: "/café artesanal-02.png",
   },
   {
     id: "guatemala",
@@ -49,6 +51,7 @@ const ORIGENES = [
     color: "bg-caramel",
     textColor: "text-espresso",
     accentColor: "text-roast",
+    image: "/café artesanal-03.png",
   },
   {
     id: "kenia",
@@ -63,6 +66,7 @@ const ORIGENES = [
     color: "bg-espresso",
     textColor: "text-crema",
     accentColor: "text-caramel",
+    image: "/café artesanal-04.png",
   },
 ];
 
@@ -221,6 +225,16 @@ export function OrigenesSection() {
               <h3 className="mt-2 font-serif text-5xl italic leading-none">
                 {origen.pais}
               </h3>
+            </div>
+
+            {/* Fotografía editorial del origen */}
+            <div className="my-4 aspect-[16/9] w-full overflow-hidden rounded-xl">
+              <img
+                src={encodeURI(origen.image)}
+                alt={`${origen.pais} — ${origen.region}`}
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
             </div>
 
             {/* Notas de cata */}

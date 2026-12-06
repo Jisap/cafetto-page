@@ -32,7 +32,7 @@ export function Footer() {
     // Contenedor exterior: reserva el espacio en el flujo del documento
     // relative + h-[440px] crea un "hueco" por donde se verá el footer fijo
     <footer
-      className="relative h-[440px] bg-espresso text-crema"
+      className="relative h-auto bg-espresso text-crema md:h-[440px]"
       // clip-path define una máscara: solo el área dentro del polígono es visible.
       // En este caso, el polígono cubre el 100% del contenedor, pero la magia ocurre
       // cuando el contenido fixed bottom-0 "asoma" por debajo mientras scrolleas.
@@ -45,7 +45,7 @@ export function Footer() {
         Este elemento NO afecta al flujo del documento, por eso necesitamos el contenedor
         exterior que sí reserve el espacio.
       */}
-      <div className="fixed inset-x-0 bottom-0 h-[440px]">
+      <div className="static md:fixed md:inset-x-0 md:bottom-0 md:h-[440px]">
         <div className="mx-auto flex h-full max-w-7xl flex-col justify-between px-6 py-14 md:px-12">
 
           {/* === SECCIÓN SUPERIOR: Grid de 3 columnas === */}

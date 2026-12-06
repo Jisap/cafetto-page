@@ -51,20 +51,21 @@ function ScrollCameraRig() {
  * @a11y aria-hidden="true" - Es decorativo, no aporta información semántica
  */
 export function HeroCanvas() {
-  // Estado para detectar si el usuario prefiere movimiento reducido
-  // Si es true, el componente no renderiza nada (return null)
-  const [reducedMotion, setReducedMotion] = useState(false);
+  // Estado para detectar si el usuario prefiere movimiento reducido o está en móvil (< 768px)
+  const [disabled, setDisabled] = useState(true);
 
   useEffect(() => {
-    // Detecta la preferencia del sistema operativo/navegador
-    setReducedMotion(
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+    const check = () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isMobile = window.innerWidth < 768;
+      setDisabled(reduced || isMobile);
+    };
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
   }, []);
 
-  // Si el usuario prefiere movimiento reducido, no renderizar el canvas 3D
-  // Esto es importante para usuarios con vestibular disorders o epilepsia
-  if (reducedMotion) return null;
+  if (disabled) return null;
 
   return (
     // Contenedor absoluto que cubre toda la sección Hero

@@ -51,9 +51,9 @@ export default function TostaderoPage() {
         cosecha.
       </p>
 
-      <ImageReveal className="mt-14 aspect-[21/9] w-full rounded-2xl">
+      <ImageReveal className="mt-14 aspect-[4/3] w-full rounded-2xl md:aspect-[21/9]">
         <img
-          src="/56c75670-5516-48e6-bd45-afb174683adb.png"
+          src={encodeURI("/café artesanal-07.png")}
           alt="Tostadero artesanal de Cafetto"
           className="h-full w-full object-cover"
         />
@@ -77,6 +77,25 @@ export default function TostaderoPage() {
             </p>
           </div>
         ))}
+      </div>
+
+      <div className="mt-16 grid gap-6 md:grid-cols-2">
+        <ImageReveal className="aspect-[16/10] w-full rounded-2xl">
+          <img
+            src={encodeURI("/café artesanal-08.png")}
+            alt="Granos recién tostados en el taller de Chamberí"
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+        </ImageReveal>
+        <ImageReveal className="aspect-[16/10] w-full rounded-2xl">
+          <img
+            src="/56c75670-5516-48e6-bd45-afb174683adb.png"
+            alt="Barra de extracción de Cafetto"
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+        </ImageReveal>
       </div>
     </main>
   );

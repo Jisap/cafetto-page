@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ImageReveal } from "@/components/animations/ImageReveal";
 import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -116,16 +117,27 @@ export function HistoriaSection() {
         ))}
       </p>
 
-      {/* Dato editorial lateral */}
-      <div className="mt-20 flex items-start gap-8 border-t border-espresso/10 pt-10 md:ml-auto md:max-w-sm">
-        <span className="font-serif text-6xl italic text-caramel">4</span>
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-roast/60">
-            Orígenes activos
-          </p>
-          <p className="mt-1 text-sm text-roast/80">
-            Etiopía, Colombia, Guatemala y Kenia — cosecha 2025/26
-          </p>
+      {/* Dato editorial lateral + fotografía */}
+      <div className="mt-20 grid items-center gap-10 border-t border-espresso/10 pt-10 md:grid-cols-2">
+        <ImageReveal className="aspect-[16/10] w-full rounded-2xl">
+          <img
+            src={encodeURI("/café artesanal-05.png")}
+            alt="Selección y tueste artesanal en Cafetto"
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+        </ImageReveal>
+
+        <div className="flex items-start gap-8 md:ml-auto md:max-w-sm">
+          <span className="font-serif text-6xl italic text-caramel">4</span>
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-roast/60">
+              Orígenes activos
+            </p>
+            <p className="mt-1 text-sm text-roast/80">
+              Etiopía, Colombia, Guatemala y Kenia — cosecha 2025/26
+            </p>
+          </div>
         </div>
       </div>
     </section>

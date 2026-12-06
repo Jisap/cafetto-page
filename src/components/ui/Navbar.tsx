@@ -114,7 +114,7 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 md:gap-4">
           <Link
             href="/tostadero"
             className="font-mono text-xs uppercase tracking-widest text-espresso/70 transition-colors hover:text-espresso md:hidden"
@@ -124,7 +124,7 @@ export function Navbar() {
           <a
             href="#carta"
             onClick={(e) => handleAnchorClick(e, "#carta")}
-            className="rounded-full bg-espresso px-5 py-2 font-mono text-xs uppercase tracking-widest text-crema transition-colors hover:bg-roast"
+            className="rounded-full bg-espresso px-3.5 py-2 font-mono text-xs uppercase tracking-widest text-crema transition-colors hover:bg-roast md:px-5"
           >
             Pedir café
           </a>
